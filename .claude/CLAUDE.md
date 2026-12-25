@@ -7,3 +7,6 @@
 - All my software and devices (Windows, phone, apps) are set to English.
 - When telling me where to find a setting or screen, always write menu names, buttons, and paths in English, exactly as they appear in the UI, even when the rest of the reply is in another language.
 - Example: Settings > System > Display > Night light
+
+# Git
+- Never commit anything unless I explicitly ask for it.

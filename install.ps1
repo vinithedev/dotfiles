@@ -8,7 +8,7 @@ function Test-SameFile($First, $Second) {
 }
 
 function Install-ClaudeConfig {
-    Write-Host "`n[1/3] Claude Code: CLAUDE.md" -ForegroundColor Cyan
+    Write-Host "`n[1/4] Claude Code: CLAUDE.md" -ForegroundColor Cyan
     $source = Join-Path $PSScriptRoot '.claude\CLAUDE.md'
     $targetDir = Join-Path $env:USERPROFILE '.claude'
     $target = Join-Path $targetDir 'CLAUDE.md'
@@ -28,7 +28,7 @@ function Install-ClaudeConfig {
 }
 
 function Enable-ClassicMenu {
-    Write-Host "`n[2/3] Windows: classic context menu" -ForegroundColor Cyan
+    Write-Host "`n[2/4] Windows: classic context menu" -ForegroundColor Cyan
     & (Join-Path $PSScriptRoot '.windows\enable_classic_menu.bat')
     if ($LASTEXITCODE -ne 0) {
         throw "enable_classic_menu.bat failed with exit code $LASTEXITCODE."
@@ -36,7 +36,7 @@ function Enable-ClassicMenu {
 }
 
 function Install-SublimePlugin {
-    Write-Host "`n[3/3] Sublime Text: VSCodeColumnSelect" -ForegroundColor Cyan
+    Write-Host "`n[3/4] Sublime Text: VSCodeColumnSelect" -ForegroundColor Cyan
     $source = Join-Path $PSScriptRoot '.sublime-text\VSCodeColumnSelect'
     $packages = Join-Path $env:APPDATA 'Sublime Text\Packages'
     $target = Join-Path $packages 'VSCodeColumnSelect'
@@ -55,10 +55,19 @@ function Install-SublimePlugin {
     }
 }
 
+function Disable-GitSafeCrlf {
+    Write-Host "`n[4/4] Git: disable safecrlf warnings" -ForegroundColor Cyan
+    & (Join-Path $PSScriptRoot '.git-config\disable_safecrlf.bat')
+    if ($LASTEXITCODE -ne 0) {
+        throw "disable_safecrlf.bat failed with exit code $LASTEXITCODE."
+    }
+}
+
 try {
     Install-ClaudeConfig
     Enable-ClassicMenu
     Install-SublimePlugin
+    Disable-GitSafeCrlf
     Write-Host "`nAll done!" -ForegroundColor Green
 } catch {
     Write-Host "`nERROR: $_" -ForegroundColor Red
