@@ -1,0 +1,66 @@
+# Sets up this machine from the files in this repository.
+# Usage: powershell -ExecutionPolicy Bypass -File .\install.ps1
+
+$ErrorActionPreference = 'Stop'
+
+function Test-SameFile($First, $Second) {
+    (Get-FileHash -LiteralPath $First).Hash -eq (Get-FileHash -LiteralPath $Second).Hash
+}
+
+function Install-ClaudeConfig {
+    Write-Host "`n[1/3] Claude Code: CLAUDE.md" -ForegroundColor Cyan
+    $source = Join-Path $PSScriptRoot '.claude\CLAUDE.md'
+    $targetDir = Join-Path $env:USERPROFILE '.claude'
+    $target = Join-Path $targetDir 'CLAUDE.md'
+
+    New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
+    if (Test-Path -LiteralPath $target) {
+        if (Test-SameFile $source $target) {
+            Write-Host 'Already up to date.'
+            return
+        }
+        $backup = "$target.$(Get-Date -Format 'yyyyMMdd-HHmmss').bak"
+        Copy-Item -LiteralPath $target -Destination $backup
+        Write-Host "Existing file backed up to $backup"
+    }
+    Copy-Item -LiteralPath $source -Destination $target -Force
+    Write-Host "Copied to $target"
+}
+
+function Enable-ClassicMenu {
+    Write-Host "`n[2/3] Windows: classic context menu" -ForegroundColor Cyan
+    & (Join-Path $PSScriptRoot '.windows\enable_classic_menu.bat')
+    if ($LASTEXITCODE -ne 0) {
+        throw "enable_classic_menu.bat failed with exit code $LASTEXITCODE."
+    }
+}
+
+function Install-SublimePlugin {
+    Write-Host "`n[3/3] Sublime Text: VSCodeColumnSelect" -ForegroundColor Cyan
+    $source = Join-Path $PSScriptRoot '.sublime-text\VSCodeColumnSelect'
+    $packages = Join-Path $env:APPDATA 'Sublime Text\Packages'
+    $target = Join-Path $packages 'VSCodeColumnSelect'
+
+    New-Item -ItemType Directory -Force -Path $target | Out-Null
+    Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $target -Recurse -Force
+    Write-Host "Installed to $target"
+
+    # Remove loose copies from Packages\User, but only if they are identical.
+    foreach ($name in 'column_click.py', 'Default.sublime-mousemap') {
+        $loose = Join-Path $packages "User\$name"
+        if ((Test-Path -LiteralPath $loose) -and (Test-SameFile $loose (Join-Path $source $name))) {
+            Remove-Item -LiteralPath $loose
+            Write-Host "Removed duplicate $loose"
+        }
+    }
+}
+
+try {
+    Install-ClaudeConfig
+    Enable-ClassicMenu
+    Install-SublimePlugin
+    Write-Host "`nAll done!" -ForegroundColor Green
+} catch {
+    Write-Host "`nERROR: $_" -ForegroundColor Red
+    exit 1
+}

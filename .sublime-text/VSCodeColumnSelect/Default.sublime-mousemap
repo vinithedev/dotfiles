@@ -1,0 +1,7 @@
+[
+    {
+        "button": "button1",
+        "modifiers": ["alt", "shift"],
+        "press_command": "column_click"
+    }
+]
