@@ -20,8 +20,15 @@ The script:
 4. Runs `.git-config/disable_safecrlf.bat`, which sets `core.safecrlf` to `false` in the global Git configuration. This hides the line ending warnings (`LF will be replaced by CRLF`). Git must be installed.
 5. Installs every `.vsix` file in `.vscode-extensions` into VS Code. This step is skipped if VS Code is not installed. Included extensions:
    - **Clean Paste**: removes invisible zero-width characters from text pasted with `Ctrl+V`.
+6. Runs `.windows/show_all_tray_icons.ps1`, which makes every system tray icon visible and creates a scheduled task that repeats it every 5 minutes, so icons of new apps show up too.
 
 It is safe to run the script again, for example after updating the repository.
+
+The scheduled task runs the script from this folder. If you move the repository, run the installer again. To stop the task, run:
+
+```powershell
+Unregister-ScheduledTask -TaskName 'Show all tray icons'
+```
 
 ## Manual step: Claude instructions
 
