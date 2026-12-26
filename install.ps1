@@ -8,7 +8,7 @@ function Test-SameFile($First, $Second) {
 }
 
 function Install-ClaudeConfig {
-    Write-Host "`n[1/4] Claude Code: CLAUDE.md" -ForegroundColor Cyan
+    Write-Host "`n[1/5] Claude Code: CLAUDE.md" -ForegroundColor Cyan
     $source = Join-Path $PSScriptRoot '.claude\CLAUDE.md'
     $targetDir = Join-Path $env:USERPROFILE '.claude'
     $target = Join-Path $targetDir 'CLAUDE.md'
@@ -28,7 +28,7 @@ function Install-ClaudeConfig {
 }
 
 function Enable-ClassicMenu {
-    Write-Host "`n[2/4] Windows: classic context menu" -ForegroundColor Cyan
+    Write-Host "`n[2/5] Windows: classic context menu" -ForegroundColor Cyan
     & (Join-Path $PSScriptRoot '.windows\enable_classic_menu.bat')
     if ($LASTEXITCODE -ne 0) {
         throw "enable_classic_menu.bat failed with exit code $LASTEXITCODE."
@@ -36,7 +36,7 @@ function Enable-ClassicMenu {
 }
 
 function Install-SublimePlugin {
-    Write-Host "`n[3/4] Sublime Text: VSCodeColumnSelect" -ForegroundColor Cyan
+    Write-Host "`n[3/5] Sublime Text: VSCodeColumnSelect" -ForegroundColor Cyan
     $source = Join-Path $PSScriptRoot '.sublime-text\VSCodeColumnSelect'
     $packages = Join-Path $env:APPDATA 'Sublime Text\Packages'
     $target = Join-Path $packages 'VSCodeColumnSelect'
@@ -56,10 +56,32 @@ function Install-SublimePlugin {
 }
 
 function Disable-GitSafeCrlf {
-    Write-Host "`n[4/4] Git: disable safecrlf warnings" -ForegroundColor Cyan
+    Write-Host "`n[4/5] Git: disable safecrlf warnings" -ForegroundColor Cyan
     & (Join-Path $PSScriptRoot '.git-config\disable_safecrlf.bat')
     if ($LASTEXITCODE -ne 0) {
         throw "disable_safecrlf.bat failed with exit code $LASTEXITCODE."
+    }
+}
+
+function Install-VSCodeExtensions {
+    Write-Host "`n[5/5] VS Code: extensions" -ForegroundColor Cyan
+    # Fall back to the default install folders in case "code" is not in PATH.
+    $code = @(
+        (Get-Command code.cmd -ErrorAction SilentlyContinue).Source
+        "$env:LOCALAPPDATA\Programs\Microsoft VS Code\bin\code.cmd"
+        "$env:ProgramFiles\Microsoft VS Code\bin\code.cmd"
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+
+    if (-not $code) {
+        Write-Host 'SKIPPED: VS Code was not found. Install it and run this script again.' -ForegroundColor Yellow
+        return
+    }
+
+    foreach ($extension in Get-ChildItem -Path (Join-Path $PSScriptRoot '.vscode-extensions\*.vsix')) {
+        & $code --install-extension $extension.FullName --force
+        if ($LASTEXITCODE -ne 0) {
+            throw "Could not install $($extension.Name) (exit code $LASTEXITCODE)."
+        }
     }
 }
 
@@ -68,6 +90,7 @@ try {
     Enable-ClassicMenu
     Install-SublimePlugin
     Disable-GitSafeCrlf
+    Install-VSCodeExtensions
     Write-Host "`nAll done!" -ForegroundColor Green
 } catch {
     Write-Host "`nERROR: $_" -ForegroundColor Red

@@ -4,7 +4,7 @@ My personal Windows setup.
 
 ## Install
 
-Open PowerShell in the root folder of this repository and run:
+Double-click `install.bat`, or open PowerShell in the root folder of this repository and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
@@ -18,6 +18,8 @@ The script:
 2. Runs `.windows/enable_classic_menu.bat`, which enables the classic context menu on Windows 11 and asks whether to restart Explorer.
 3. Installs the `VSCodeColumnSelect` plugin for Sublime Text, which adds VS Code style column selection with `Alt+Shift+Click`.
 4. Runs `.git-config/disable_safecrlf.bat`, which sets `core.safecrlf` to `false` in the global Git configuration. This hides the line ending warnings (`LF will be replaced by CRLF`). Git must be installed.
+5. Installs every `.vsix` file in `.vscode-extensions` into VS Code. This step is skipped if VS Code is not installed. Included extensions:
+   - **Clean Paste**: removes invisible zero-width characters from text pasted with `Ctrl+V`.
 
 It is safe to run the script again, for example after updating the repository.
 
